@@ -1,34 +1,36 @@
-import { AuthGuardData, createAuthGuard } from 'keycloak-angular';
-import { ActivatedRouteSnapshot, CanActivateFn, Router, RouterStateSnapshot, UrlTree } from '@angular/router';
 import { inject } from '@angular/core';
+import { ActivatedRouteSnapshot, CanActivateFn, Router, RouterStateSnapshot, UrlTree } from '@angular/router';
+import { AuthService } from '../services/auth.service';
 
 /**
- * The logic below is a simple example, please make it more robust when implementing in your application.
+ * Garde de rôle OIDC. Vérifie le rôle demandé pour le client concerné
+ * (resource_access[<client>]) — et non plus en fusionnant les rôles de tous
+ * les clients comme le faisait l'ancienne garde keycloak-angular.
  *
- * Reason: isAccessGranted is not validating the resource, since it is merging all roles. Two resources might
- * have the same role name and it makes sense to validate it more granular.
+ * Le client vérifié est celui indiqué dans `data.client` de la route, ou à
+ * défaut le client courant (claim `azp` de l'access token, c'est-à-dire le
+ * client configuré dans le profil actif).
  */
-const isAccessAllowed = async (
+export const canActivateAuthRole: CanActivateFn = (
   route: ActivatedRouteSnapshot,
-  __: RouterStateSnapshot,
-  authData: AuthGuardData
-): Promise<boolean | UrlTree> => {
-  const { authenticated, grantedRoles } = authData;
+  _: RouterStateSnapshot
+): boolean | UrlTree => {
+  const auth = inject(AuthService);
+  const router = inject(Router);
 
-  const requiredRole = route.data['role'];
+  const requiredRole = route.data['role'] as string | undefined;
   if (!requiredRole) {
     return false;
   }
 
-  const hasRequiredRole = (role: string): boolean =>
-    Object.values(grantedRoles.resourceRoles).some((roles) => roles.includes(role));
+  if (!auth.isAuthenticated()) {
+    return router.parseUrl('/forbidden');
+  }
 
-  if (authenticated && hasRequiredRole(requiredRole)) {
+  const client = route.data['client'] as string | undefined;
+  if (auth.hasClientRole(requiredRole, client)) {
     return true;
   }
 
-  const router = inject(Router);
   return router.parseUrl('/forbidden');
 };
-
-export const canActivateAuthRole = createAuthGuard<CanActivateFn>(isAccessAllowed);

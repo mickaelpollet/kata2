@@ -1,10 +1,14 @@
 import { TestBed } from '@angular/core/testing';
 import { AppComponent } from './app.component';
+import { AuthService } from './services/auth.service';
+import { createAuthServiceStub } from './services/auth.service.stub';
 
 describe('AppComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [AppComponent],
+      // AppComponent inclut MenuComponent, qui injecte AuthService.
+      providers: [{ provide: AuthService, useValue: createAuthServiceStub() }],
     }).compileComponents();
   });
 
