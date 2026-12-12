@@ -1,6 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { KeycloakServerComponent } from './keycloak-server.component';
+import { AuthService } from '../../services/auth.service';
+import { createAuthServiceStub } from '../../services/auth.service.stub';
 
 describe('KeycloakServerComponent', () => {
   let component: KeycloakServerComponent;
@@ -8,7 +10,8 @@ describe('KeycloakServerComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [KeycloakServerComponent]
+      imports: [KeycloakServerComponent],
+      providers: [{ provide: AuthService, useValue: createAuthServiceStub() }]
     })
     .compileComponents();
 

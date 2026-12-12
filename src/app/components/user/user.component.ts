@@ -3,11 +3,10 @@ import { CommonModule } from '@angular/common';
 
 // Specific modules
 import { ToastrService } from 'ngx-toastr';
-import Keycloak from 'keycloak-js';
-import { KEYCLOAK_EVENT_SIGNAL, KeycloakEventType, typeEventArgs, ReadyArgs } from 'keycloak-angular';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
+import { AuthService } from '../../services/auth.service';
 
 @Component({
   selector: 'app-user',
@@ -25,8 +24,7 @@ import { MatIconModule } from '@angular/material/icon';
 export class UserComponent {
 
   authenticated = false;
-  private readonly keycloak = inject(Keycloak);
-  private readonly keycloakSignal = inject(KEYCLOAK_EVENT_SIGNAL);
+  private readonly auth = inject(AuthService);
 
   standardKeys = [
     'exp', 'iat', 'auth_time', 'jti', 'iss', 'aud', 'sub', 'typ', 'azp', 'sid', 'acr',
@@ -52,54 +50,53 @@ export class UserComponent {
 
   constructor(private toastr: ToastrService) {
     effect(() => {
-      const keycloakEvent = this.keycloakSignal();
+      // Les claims affichés ici viennent de l'access token décodé.
+      const claims = this.auth.accessTokenClaims();
+      this.authenticated = this.auth.isAuthenticated();
 
-      if (keycloakEvent.type === KeycloakEventType.Ready) {
-        const keycloakObject = this.keycloak.tokenParsed ?? {};
-
-        this.authenticated = typeEventArgs<ReadyArgs>(keycloakEvent.args);
-
-        this.currentUser.email = keycloakObject['email'] ?? '';
-        this.currentUser.email_verified = keycloakObject['email_verified'] ?? false;
-        this.currentUser.family_name = keycloakObject['family_name'] ?? '';
-        this.currentUser.given_name = keycloakObject['given_name'] ?? '';
-        this.currentUser.name = keycloakObject['name'] ?? '';
-        this.currentUser.sub = keycloakObject['sub'] ?? '';
-        this.currentUser.preferred_username = keycloakObject['preferred_username'] ?? '';
-        this.currentUser.groups = Array.isArray(keycloakObject?.['groups'])
-          ? keycloakObject['groups']
-          : [];
-        this.currentUser.realmRoles = Array.isArray(keycloakObject?.['realm_access']?.['roles'])
-          ? keycloakObject['realm_access']['roles']
-          : [];
-        
-        // Clients Roles
-        const resourceAccess = keycloakObject?.['resource_access'];
-        this.currentUser.clientRoles = {};
-
-        if (resourceAccess && typeof resourceAccess === 'object') {
-          for (const clientName of Object.keys(resourceAccess)) {
-            const roles = resourceAccess[clientName]?.roles;
-            if (Array.isArray(roles)) {
-              this.currentUser.clientRoles[clientName] = roles;
-            }
-          }
-        }
-
-        this.attributes = [];
-        for (const [key, value] of Object.entries(keycloakObject)) {
-          if (!this.standardKeys.includes(key)) {
-            this.attributes.push({ key, value });
-          }
-        }
-
-        this.authenticated = true;
+      if (!claims) {
+        this.resetCurrentUser();
+        return;
       }
 
-      if (keycloakEvent.type === KeycloakEventType.AuthLogout) {
-        this.authenticated = false;
+      this.currentUser.email = (claims['email'] as string) ?? '';
+      this.currentUser.email_verified = (claims['email_verified'] as boolean) ?? false;
+      this.currentUser.family_name = (claims['family_name'] as string) ?? '';
+      this.currentUser.given_name = (claims['given_name'] as string) ?? '';
+      this.currentUser.name = (claims['name'] as string) ?? '';
+      this.currentUser.sub = (claims['sub'] as string) ?? '';
+      this.currentUser.preferred_username = (claims['preferred_username'] as string) ?? '';
+      this.currentUser.groups = Array.isArray(claims['groups'])
+        ? (claims['groups'] as string[])
+        : [];
+      this.currentUser.realmRoles = this.auth.realmRoles();
+      this.currentUser.clientRoles = this.auth.clientRoles();
+
+      this.attributes = [];
+      for (const [key, value] of Object.entries(claims)) {
+        if (!this.standardKeys.includes(key)) {
+          this.attributes.push({ key, value: value as string | string[] });
+        }
       }
+
+      this.authenticated = true;
     });
+  }
+
+  private resetCurrentUser(): void {
+    this.currentUser = {
+      email: '',
+      email_verified: false,
+      family_name: '',
+      given_name: '',
+      name: '',
+      sub: '',
+      preferred_username: '',
+      groups: [],
+      realmRoles: [],
+      clientRoles: {},
+    };
+    this.attributes = [];
   }
 
   copyToClipboard(value: any): void {

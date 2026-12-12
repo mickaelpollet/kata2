@@ -4,11 +4,10 @@ import { CommonModule } from '@angular/common';
 // Specific modules
 import { ToastrService } from 'ngx-toastr';
 import { TimestampToDatePipe } from '../../pipes/timestamp-to-date.pipe';
-import Keycloak from 'keycloak-js';
-import { KEYCLOAK_EVENT_SIGNAL, KeycloakEventType, typeEventArgs, ReadyArgs } from 'keycloak-angular';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
+import { AuthService } from '../../services/auth.service';
 
 @Component({
   selector: 'app-keycloak-server',
@@ -26,8 +25,7 @@ import { MatIconModule } from '@angular/material/icon';
 })
 export class KeycloakServerComponent {
   
-  private readonly keycloak = inject(Keycloak);
-  private readonly keycloakSignal = inject(KEYCLOAK_EVENT_SIGNAL);
+  private readonly auth = inject(AuthService);
   authenticated = false;
   remainingTime = 0;
   private countdownInterval?: ReturnType<typeof setInterval>;
@@ -52,42 +50,37 @@ export class KeycloakServerComponent {
 
   constructor(private toastr: ToastrService) {
     effect(() => {
+      // Les informations affichées ici viennent de l'access token décodé.
+      const claims = this.auth.accessTokenClaims();
+      this.authenticated = this.auth.isAuthenticated();
 
-      const keycloakEvent = this.keycloakSignal();
+      if (!claims) return;
 
-      if (keycloakEvent.type === KeycloakEventType.Ready) {
-        
-        const keycloakObject = this.keycloak.tokenParsed as any;
-        this.authenticated = typeEventArgs<ReadyArgs>(keycloakEvent.args);
+      this.keycloakServer.scope = (claims['scope'] as string) ?? '';
+      this.keycloakServer.exp = (claims['exp'] as number) ?? 0;
+      this.keycloakServer.iat = (claims['iat'] as number) ?? 0;
+      this.keycloakServer.iss = (claims['iss'] as string) ?? '';
+      this.keycloakServer.azp = (claims['azp'] as string) ?? '';
+      this.keycloakServer.sid = (claims['sid'] as string) ?? '';
+      this.keycloakServer.acr = (claims['acr'] as string) ?? '';
+      this.keycloakServer.allowedOrigins = Array.isArray(claims['allowed-origins'])
+        ? (claims['allowed-origins'] as string[])
+        : [];
 
-        this.keycloakServer.scope = keycloakObject?.['scope'] ?? '';
-        this.keycloakServer.exp = keycloakObject?.['exp'] ?? 0;
-        this.keycloakServer.iat = keycloakObject?.['iat'] ?? 0;
-        this.keycloakServer.iss = keycloakObject?.['iss'] ?? '';
-        this.keycloakServer.azp = keycloakObject?.['azp'] ?? '';
-        this.keycloakServer.sid = keycloakObject?.['sid'] ?? '';
-        this.keycloakServer.acr = keycloakObject?.['acr'] ?? '';
-        this.keycloakServer.allowedOrigins = Array.isArray(keycloakObject?.['allowed-origins'])
-          ? keycloakObject['allowed-origins']
-          : [];
-
-        // Token Expiration Countdown
-        if (this.keycloakServer.exp && this.keycloakServer.iat) {
-          const totalDuration = this.keycloakServer.exp - this.keycloakServer.iat;
-          if (totalDuration / 3 >= this.warningThresholdInSeconds) {
-              this.warningThresholdInSeconds = totalDuration / 3;
-          }
-          const elapsedSinceIat = Math.floor(Date.now() / 1000) - this.keycloakServer.iat;
-          this.remainingTime = totalDuration - elapsedSinceIat;
-          this.startCountdown();
+      // Token Expiration Countdown
+      if (this.keycloakServer.exp && this.keycloakServer.iat) {
+        const totalDuration = this.keycloakServer.exp - this.keycloakServer.iat;
+        if (totalDuration / 3 >= this.warningThresholdInSeconds) {
+            this.warningThresholdInSeconds = totalDuration / 3;
         }
-
-        this.authenticated = true;
+        const elapsedSinceIat = Math.floor(Date.now() / 1000) - this.keycloakServer.iat;
+        this.remainingTime = totalDuration - elapsedSinceIat;
+        // Nouveau token (login ou refresh) : on réarme l'avertissement.
+        this.hasWarned = false;
+        this.startCountdown();
       }
 
-      if (keycloakEvent.type === KeycloakEventType.AuthLogout) {
-        this.authenticated = false;
-      }
+      this.authenticated = true;
     });
   }
 
