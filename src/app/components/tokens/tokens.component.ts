@@ -1,4 +1,4 @@
-import { Component, effect, inject } from '@angular/core';
+import { Component, effect, inject, ChangeDetectionStrategy } from '@angular/core';
 
 
 import Keycloak from 'keycloak-js';
@@ -26,6 +26,7 @@ import {
     MatTooltipModule
 ],
   templateUrl: './tokens.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './tokens.component.scss'
 })
 export class TokensComponent {

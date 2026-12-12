@@ -1,4 +1,4 @@
-import { Component, effect, inject } from '@angular/core';
+import { Component, effect, inject, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
 // Specific modules
@@ -21,6 +21,7 @@ import { MatIconModule } from '@angular/material/icon';
     MatIconModule
   ],
   templateUrl: './keycloak-server.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './keycloak-server.component.scss'
 })
 export class KeycloakServerComponent {

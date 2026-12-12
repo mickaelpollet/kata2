@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 
 import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup } from '@angular/forms';
 import { CookieService } from 'ngx-cookie-service';
@@ -33,6 +33,7 @@ interface KeycloakProfile {
     MatIconModule
 ],
   templateUrl: './profile-manager.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./profile-manager.component.scss']
 })
 export class ProfileManagerComponent implements OnInit {

@@ -6,7 +6,7 @@ import { routes } from './app.routes';
 import { provideToastr } from 'ngx-toastr';
 
 // Authentication configuration
-import { provideHttpClient, withInterceptors } from '@angular/common/http';
+import { provideHttpClient, withInterceptors, withXhr } from '@angular/common/http';
 import { includeBearerTokenInterceptor } from 'keycloak-angular';
 import { provideKeycloakAngular } from './config/auth.config';
 
@@ -17,6 +17,6 @@ export const appConfig: ApplicationConfig = {
     provideRouter(routes),
     provideAnimations(),
     provideToastr(),
-    provideHttpClient(withInterceptors([includeBearerTokenInterceptor]))
+    provideHttpClient(withXhr(), withInterceptors([includeBearerTokenInterceptor]))
   ]
 };
