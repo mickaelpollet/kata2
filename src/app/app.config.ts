@@ -6,17 +6,17 @@ import { routes } from './app.routes';
 import { provideToastr } from 'ngx-toastr';
 
 // Authentication configuration
-import { provideHttpClient, withInterceptors } from '@angular/common/http';
-import { includeBearerTokenInterceptor } from 'keycloak-angular';
-import { provideKeycloakAngular } from './config/auth.config';
+import { provideHttpClient, withInterceptors, withXhr } from '@angular/common/http';
+import { authInterceptor } from 'angular-auth-oidc-client';
+import { provideOidcAuth } from './config/auth.config';
 
 export const appConfig: ApplicationConfig = {
   providers: [
-    provideKeycloakAngular(),
+    provideOidcAuth(),
     provideZoneChangeDetection({ eventCoalescing: true }),
     provideRouter(routes),
     provideAnimations(),
     provideToastr(),
-    provideHttpClient(withInterceptors([includeBearerTokenInterceptor]))
+    provideHttpClient(withXhr(), withInterceptors([authInterceptor()]))
   ]
 };

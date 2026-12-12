@@ -1,20 +1,7 @@
 import { environment } from '../../environments/environment';
-import {
-    provideKeycloak,
-    createInterceptorCondition,
-    IncludeBearerTokenCondition,
-    INCLUDE_BEARER_TOKEN_INTERCEPTOR_CONFIG,
-    withAutoRefreshToken,
-    AutoRefreshTokenService,
-    UserActivityService
-} from 'keycloak-angular';
-import type { KeycloakOnLoad } from 'keycloak-js';
+import { provideAuth, withAppInitializerAuthCheck } from 'angular-auth-oidc-client';
 
-
-const localhostCondition = createInterceptorCondition<IncludeBearerTokenCondition>({
-    urlPattern: /^(http:\/\/localhost:8181)(\/.*)?$/i
-});
-
+// Lecture des profils depuis les cookies — reprise telle quelle du code actuel.
 function getSelectedKeycloakProfile(): any {
     try {
         const profilesCookie = document.cookie.match(/(^| )keycloak-profiles=([^;]+)/);
@@ -38,41 +25,28 @@ function getSelectedKeycloakProfile(): any {
     }
 }
 
-export const provideKeycloakAngular = () => {
-
+export const provideOidcAuth = () => {
     const profile = getSelectedKeycloakProfile();
+    const url = profile?.url || environment.KeycloakConfig.url;
+    const realm = profile?.realm || environment.KeycloakConfig.realm;
+    const clientId = profile?.clientId || environment.KeycloakConfig.clientId;
+    const scope = profile?.scope || environment.KeycloakConfig.scope;
 
-    const keycloakConfig = {
-        url: profile?.url || environment.KeycloakConfig.url,
-        realm: profile?.realm || environment.KeycloakConfig.realm,
-        clientId: profile?.clientId || environment.KeycloakConfig.clientId
-    };
-
-    const initOptions = {
-        onLoad: 'check-sso' as KeycloakOnLoad,
-        silentCheckSsoRedirectUri: window.location.origin + '/silent-check-sso.html',
-        redirectUri: window.location.origin + '/',
-        scope: profile?.scope || environment.KeycloakConfig.scope
-    };
-
-    const sessionTimeout = profile?.sessionTimeout || environment.KeycloakConfig.sessionTimeout || 300;
-
-    return provideKeycloak({
-        config: keycloakConfig,
-        initOptions,
-        features: [
-        withAutoRefreshToken({
-            onInactivityTimeout: 'logout',
-            sessionTimeout
-        })
-        ],
-        providers: [
-        AutoRefreshTokenService,
-        UserActivityService,
+    return provideAuth(
         {
-            provide: INCLUDE_BEARER_TOKEN_INTERCEPTOR_CONFIG,
-            useValue: [localhostCondition]
-        }
-        ]
-    });
+            config: {
+                authority: `${url}/realms/${realm}`,
+                redirectUrl: window.location.origin + '/',
+                postLogoutRedirectUri: window.location.origin + '/',
+                clientId,
+                scope,
+                responseType: 'code',
+                // Renouvellement silencieux par refresh token (pas d'iframe).
+                silentRenew: true,
+                useRefreshToken: true,
+                secureRoutes: ['http://localhost:8181'],
+            },
+        },
+        withAppInitializerAuthCheck(),
+    );
 };

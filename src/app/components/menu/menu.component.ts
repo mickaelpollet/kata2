@@ -1,5 +1,5 @@
-import { Component, effect, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, effect, inject, ChangeDetectionStrategy } from '@angular/core';
+
 import { RouterModule } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 
@@ -12,8 +12,7 @@ import { MatMenuModule } from '@angular/material/menu';
 
 
 // Specific imports
-import Keycloak from 'keycloak-js';
-import { KEYCLOAK_EVENT_SIGNAL, KeycloakEventType, typeEventArgs, ReadyArgs } from 'keycloak-angular';
+import { AuthService } from '../../services/auth.service';
 import { ProfileManagerComponent } from '../profile-manager/profile-manager.component';
 
 
@@ -23,14 +22,14 @@ import { ProfileManagerComponent } from '../profile-manager/profile-manager.comp
   imports: [
     RouterModule,
     FormsModule,
-    CommonModule,
     MatToolbarModule,
     MatMenuModule,
     MatTooltipModule,
     MatIconModule,
     MatButtonModule
-  ],
+],
   templateUrl: './menu.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./menu.component.scss']
 })
 export class MenuComponent {
@@ -42,36 +41,21 @@ export class MenuComponent {
   selectedProfile = '';
   profileNames: string[] = [];
 
-  private readonly keycloak = inject(Keycloak);
-  private readonly keycloakSignal = inject(KEYCLOAK_EVENT_SIGNAL);
+  private readonly auth = inject(AuthService);
 
   constructor() {
-
     effect(() => {
-      const keycloakEvent = this.keycloakSignal();
-
-      if (typeEventArgs<ReadyArgs>(this.keycloakSignal().args) === undefined) {
-        this.keycloakStatus = false;
-      } else {
-        this.keycloakStatus = true;
-      }
-
-      if (keycloakEvent.type === KeycloakEventType.Ready) {
-        this.authenticated = typeEventArgs<ReadyArgs>(keycloakEvent.args);
-      }
-
-      if (keycloakEvent.type === KeycloakEventType.AuthLogout) {
-        this.authenticated = false;
-      }
+      this.authenticated = this.auth.isAuthenticated();
+      this.keycloakStatus = this.auth.serverAvailable();
     });
   }
 
   login() {
-    this.keycloak.login();
+    this.auth.login();
   }
 
   logout() {
-    this.keycloak.logout();
+    this.auth.logout();
   }
 
   openProfileModal() {

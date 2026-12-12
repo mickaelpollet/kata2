@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 
@@ -20,6 +20,7 @@ import { JsonHighlightPipe } from '../../pipes/json-highlight.pipe';
     JsonHighlightPipe    
   ],
   templateUrl: './tools.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './tools.component.scss'
 })
 export class ToolsComponent {

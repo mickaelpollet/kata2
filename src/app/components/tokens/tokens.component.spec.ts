@@ -1,6 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { TokensComponent } from './tokens.component';
+import { AuthService } from '../../services/auth.service';
+import { createAuthServiceStub } from '../../services/auth.service.stub';
 
 describe('TokensComponent', () => {
   let component: TokensComponent;
@@ -8,7 +10,8 @@ describe('TokensComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [TokensComponent]
+      imports: [TokensComponent],
+      providers: [{ provide: AuthService, useValue: createAuthServiceStub() }]
     })
     .compileComponents();
 

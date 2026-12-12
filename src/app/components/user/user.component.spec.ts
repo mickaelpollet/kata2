@@ -1,6 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { UserComponent } from './user.component';
+import { AuthService } from '../../services/auth.service';
+import { createAuthServiceStub } from '../../services/auth.service.stub';
 
 describe('UserComponent', () => {
   let component: UserComponent;
@@ -8,7 +10,8 @@ describe('UserComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [UserComponent]
+      imports: [UserComponent],
+      providers: [{ provide: AuthService, useValue: createAuthServiceStub() }]
     })
     .compileComponents();
 

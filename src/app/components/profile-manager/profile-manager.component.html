@@ -4,7 +4,9 @@
   <mat-form-field appearance="fill" class="w-100">
     <mat-label>Profil</mat-label>
     <mat-select [(value)]="selectedProfile" (selectionChange)="onProfileSelect()">
-      <mat-option *ngFor="let name of profileNames" [value]="name">{{ name }}</mat-option>
+      @for (name of profileNames; track name) {
+        <mat-option [value]="name">{{ name }}</mat-option>
+      }
     </mat-select>
   </mat-form-field>
 

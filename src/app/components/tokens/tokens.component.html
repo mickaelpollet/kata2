@@ -2,36 +2,36 @@
 
     <div class="json-card">
         <h2>Keycloak Global JSON 
-                <button mat-icon-button class="icon-green" matTooltip="Copy" matTooltipPosition="right" (click)="copyToClipboard(keycloakGlobalToken)">
+                <button mat-icon-button class="icon-green" matTooltip="Copy" matTooltipPosition="right" (click)="copyToClipboard(tokensJson)">
                     <mat-icon>content_copy</mat-icon>
                 </button></h2>
     </div>
 
     <div class="json-card">
         <h2>Access Token 
-            <button mat-icon-button class="icon-green" matTooltip="Copy" matTooltipPosition="right" (click)="copyToClipboard(keycloakTokens.token)">
+            <button mat-icon-button class="icon-green" matTooltip="Copy" matTooltipPosition="right" (click)="copyToClipboard(tokens?.token)">
                 <mat-icon>content_copy</mat-icon>
             </button>
         </h2>
-        <pre [innerHTML]="keycloakTokens.tokenParsed | prettyJson"></pre>
+        <pre [innerHTML]="tokens?.tokenParsed | prettyJson"></pre>
     </div>
     
     <div class="json-card">
         <h2>ID Token 
-            <button mat-icon-button class="icon-green" matTooltip="Copy" matTooltipPosition="right" (click)="copyToClipboard(keycloakTokens.idToken)">
+            <button mat-icon-button class="icon-green" matTooltip="Copy" matTooltipPosition="right" (click)="copyToClipboard(tokens?.idToken)">
                 <mat-icon>content_copy</mat-icon>
             </button>
         </h2>
-        <pre [innerHTML]="keycloakTokens.idTokenParsed | prettyJson"></pre>
+        <pre [innerHTML]="tokens?.idTokenParsed | prettyJson"></pre>
     </div>
     
     <div class="json-card">
         <h2>Refresh Token
-            <button mat-icon-button class="icon-green" matTooltip="Copy" matTooltipPosition="right" (click)="copyToClipboard(keycloakTokens.refreshToken)">
+            <button mat-icon-button class="icon-green" matTooltip="Copy" matTooltipPosition="right" (click)="copyToClipboard(tokens?.refreshToken)">
                 <mat-icon>content_copy</mat-icon>
             </button>
         </h2>
-        <pre [innerHTML]="keycloakTokens.refreshTokenParsed | prettyJson"></pre>
+        <pre [innerHTML]="tokens?.refreshTokenParsed | prettyJson"></pre>
     </div>
 
 }
