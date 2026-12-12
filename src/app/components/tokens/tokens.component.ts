@@ -1,5 +1,5 @@
 import { Component, effect, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 
 import Keycloak from 'keycloak-js';
 
@@ -20,12 +20,11 @@ import {
   selector: 'app-tokens',
   standalone: true,
   imports: [
-    CommonModule,
     PrettyJsonPipe,
     MatIconModule,
     MatButtonModule,
     MatTooltipModule
-  ],
+],
   templateUrl: './tokens.component.html',
   styleUrl: './tokens.component.scss'
 })

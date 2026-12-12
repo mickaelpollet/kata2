@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup } from '@angular/forms';
 import { CookieService } from 'ngx-cookie-service';
 
@@ -23,7 +23,6 @@ interface KeycloakProfile {
   selector: 'app-profile-manager',
   standalone: true,
   imports: [
-    CommonModule,
     FormsModule,
     ReactiveFormsModule,
     MatDialogModule,
@@ -32,7 +31,7 @@ interface KeycloakProfile {
     MatSelectModule,
     MatButtonModule,
     MatIconModule
-  ],
+],
   templateUrl: './profile-manager.component.html',
   styleUrls: ['./profile-manager.component.scss']
 })

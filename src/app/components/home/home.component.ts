@@ -1,5 +1,5 @@
 import { Component, effect, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 
 import Keycloak from 'keycloak-js';
 
@@ -18,7 +18,6 @@ import {
   selector: 'app-home',
   standalone: true,
   imports: [
-    CommonModule,
     UserComponent,
     KeycloakServerComponent,
     TokensComponent

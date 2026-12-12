@@ -1,5 +1,5 @@
 import { Component, effect, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { RouterModule } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 
@@ -23,13 +23,12 @@ import { ProfileManagerComponent } from '../profile-manager/profile-manager.comp
   imports: [
     RouterModule,
     FormsModule,
-    CommonModule,
     MatToolbarModule,
     MatMenuModule,
     MatTooltipModule,
     MatIconModule,
     MatButtonModule
-  ],
+],
   templateUrl: './menu.component.html',
   styleUrls: ['./menu.component.scss']
 })
